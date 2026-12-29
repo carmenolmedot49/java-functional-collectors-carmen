@@ -96,11 +96,12 @@ public class CollectorsExercise {
      */
     public Map<String, LongSummaryStatistics> getReproductionStatsByGenre() {
         return artists.stream()
+                .filter(artist -> artist.getAlbums().size() > 2)
                 .collect(
                         Collectors.groupingBy(
                                 Artist::getGenre,
                                 Collectors.summarizingLong(
-                                        artists -> artists.getAlbums().stream()
+                                        artist -> artist.getAlbums().stream()
                                                 .flatMap(album -> album.getSongs().stream())
                                                 .mapToLong(Song::getReproductions)
                                                 .sum()
