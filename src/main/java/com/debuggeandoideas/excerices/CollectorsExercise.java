@@ -1,12 +1,18 @@
 package com.debuggeandoideas.excerices;
 
 import com.debuggeandoideas.data.DBMusic;
+import com.debuggeandoideas.dtos.Album;
 import com.debuggeandoideas.dtos.Artist;
+import com.debuggeandoideas.dtos.Song;
 
 import java.util.List;
 import java.util.LongSummaryStatistics;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.Comparator;
+
+import java.util.*;
 
 public class CollectorsExercise {
 
@@ -21,9 +27,20 @@ public class CollectorsExercise {
      * @return Map<String, List<Artist>> género → artistas ordenados por nombre
      */
     public Map<String, List<Artist>> groupArtistsByGenreSorted() {
-        throw new UnsupportedOperationException("Implementar groupingBy");
-    }
+        return artists.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Artist::getGenre,
+                                Collectors.collectingAndThen(
+                                        Collectors.toList(),
+                                        lista -> lista.stream()
+                                                .sorted(Comparator.comparing(Artist::getName))
+                                                .toList()
 
+                                )
+                        )
+                );
+    }
     /**
      * groupingBy + counting
      * <p>
@@ -33,7 +50,17 @@ public class CollectorsExercise {
      * @return Map<String, Long> género → total de canciones
      */
     public Map<String, Long> countSongsByGenre() {
-        throw new UnsupportedOperationException("Implementar groupingBy + counting");
+        return artists.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Artist::getGenre,
+                                Collectors.summingLong(artists-> artists
+                                        .getAlbums().stream()
+                                        .flatMap(album -> album.getSongs().stream())
+                                        .count()
+                                )
+                        )
+                );
     }
 
     /**
@@ -45,7 +72,17 @@ public class CollectorsExercise {
      * @return Map<String, Set<String>> género → títulos de álbumes sin duplicados
      */
     public Map<String, Set<String>> getAlbumTitlesByGenre() {
-        throw new UnsupportedOperationException("Implementar groupingBy + mapping");
+        return artists.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Artist::getGenre,
+                                Collectors.flatMapping(
+                                        artist -> artist.getAlbums().stream()
+                                                .map(Album::getTitle),
+                                        Collectors.toSet()
+                                )
+                        )
+                );
     }
 
     /**
@@ -58,7 +95,18 @@ public class CollectorsExercise {
      * @return Map<String, LongSummaryStatistics> género → estadísticas de reproducciones
      */
     public Map<String, LongSummaryStatistics> getReproductionStatsByGenre() {
-        throw new UnsupportedOperationException("Implementar groupingBy + summarizingLong");
+        return artists.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Artist::getGenre,
+                                Collectors.summarizingLong(
+                                        artists -> artists.getAlbums().stream()
+                                                .flatMap(album -> album.getSongs().stream())
+                                                .mapToLong(Song::getReproductions)
+                                                .sum()
+                                )
+                        )
+                );
     }
 
     /**
@@ -70,7 +118,14 @@ public class CollectorsExercise {
      * @return Map<Boolean, Long> true → artistas de UK | false → resto
      */
     public Map<Boolean, Long> partitionArtistsByUK() {
-        throw new UnsupportedOperationException("Implementar partitioningBy");
+        return artists.stream()
+                .collect(
+                        Collectors.partitioningBy( // siempre devuelve booleano
+                                artist -> artist.getCountry().equalsIgnoreCase("UK"),
+                                Collectors.counting()
+                        )
+                );
+
     }
 
     /**
@@ -83,7 +138,16 @@ public class CollectorsExercise {
      * @return Map<String, Long> nombre → total de canciones
      */
     public Map<String, Long> getArtistSongCount() {
-        throw new UnsupportedOperationException("Implementar toMap");
+        return artists.stream()
+                .collect(
+                        Collectors.toMap(
+                                Artist::getName,
+                                artist -> artist.getAlbums().stream()
+                                        .flatMap(album -> album.getSongs().stream())
+                                        .count(),
+                                Long::sum
+                        )
+                );
     }
 
     /**
@@ -96,7 +160,17 @@ public class CollectorsExercise {
      * @return Map<String, String> género → títulos de álbumes concatenados
      */
     public Map<String, String> getAlbumTitlesJoinedByGenre() {
-        throw new UnsupportedOperationException("Implementar joining");
+        return artists.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Artist::getGenre,
+                                Collectors.flatMapping(
+                                        artist -> artist.getAlbums().stream()
+                                                .map(Album::getTitle),
+                                        Collectors.joining(" | ")
+                                )
+                        )
+                );
     }
 
     /**
@@ -110,6 +184,12 @@ public class CollectorsExercise {
      * @return String con el total de artistas formateado
      */
     public String getTotalArtistsMessage() {
-        throw new UnsupportedOperationException("Implementar collectingAndThen");
+        return artists.stream()
+                .collect(
+                        Collectors.collectingAndThen(
+                                Collectors.counting(),
+                                count -> "Total de artistas en el catálogo: " + count
+                        )
+                );
     }
 }
