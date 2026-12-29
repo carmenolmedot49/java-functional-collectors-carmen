@@ -1,9 +1,9 @@
 package com.debuggeandoideas.practices;
-
 import com.debuggeandoideas.data.DBMusic;
 import com.debuggeandoideas.dtos.Artist;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class CollectorsPractice {
 
@@ -24,7 +24,13 @@ public class CollectorsPractice {
      * @return Map<String, Long> país → cantidad de artistas
      */
     public Map<String, Long> countArtistsByCountry() {
-        throw new UnsupportedOperationException("Implementar tarea 1");
+        return artists.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Artist::getCountry,
+                                Collectors.counting()
+                        )
+                );
     }
 
     /**
@@ -44,7 +50,17 @@ public class CollectorsPractice {
      * @return Map<String, Set<String>> género → títulos de álbumes sin duplicados
      */
     public Map<String, Set<String>> getAlbumsByGenre() {
-        throw new UnsupportedOperationException("Implementar tarea 2");
+        return artists.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Artist::getGenre,
+                                Collectors.flatMapping(artist -> artist.getAlbums().stream()
+                                        .map(album -> album.getTitle()),
+                                        Collectors.toSet()
+                                )
+                        )
+
+                );
     }
 
     /**
@@ -65,6 +81,15 @@ public class CollectorsPractice {
      *                             false → nombres concatenados con 2 o menos
      */
     public Map<Boolean, String> partitionArtistsByAlbumCount() {
-        throw new UnsupportedOperationException("Implementar tarea 3");
+        return artists.stream()
+                .collect(
+                        Collectors.partitioningBy(
+                                artist -> artist.getAlbums().size() > 2,
+                                        Collectors.mapping (
+                                                Artist::getName,
+                                                Collectors.joining(", ")
+                                        )
+                        )
+                );
     }
 }
